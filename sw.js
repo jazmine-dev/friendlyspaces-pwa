@@ -1,11 +1,10 @@
-const CACHE_VERSION = 'friendlyspaces-pwa-v30';
+const CACHE_VERSION = 'friendlyspaces-pwa-v31';
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './styles/app.css',
   './scripts/app.js',
-  './scripts/map-config.js',
   './data/venues.json',
   './data/community-tips.json',
   './data/filters.json',
@@ -18,7 +17,11 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_VERSION).then(async (cache) => {
+      await cache.addAll(APP_SHELL);
+      // Native builds provide this file; the hosted web app may not.
+      await cache.add('./scripts/map-config.js').catch(() => {});
+    })
   );
   self.skipWaiting();
 });
