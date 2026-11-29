@@ -1,5 +1,16 @@
 # Release: community tips (Android 1.0.15 / build 18, iOS 1.0.4 / build 11)
 
+**Update 29 Nov 2026:** Android 1.0.15 (18) is live. Android **1.0.16 (build 19)** adds
+"What parents say" on tips (the optional `tip` field); build it the same way as below.
+iOS 1.0.4 (11) has not been submitted yet and already includes it, so no extra iOS bump.
+`community-tips-app` was merged into `master` when 1.0.15 went live.
+
+**What's new for 1.0.16 (EN):** Community tips can now show what parents said about the
+place, for example a play corner or a toy box.
+**DE:** Community-Tipps zeigen jetzt, was Eltern über den Ort sagen, zum Beispiel eine Spielecke oder eine Spielkiste.
+**FR:** Les conseils de la communauté indiquent désormais ce que les parents disent du lieu, par exemple un coin jeux ou une caisse à jouets.
+**IT:** I consigli della community mostrano ora cosa dicono i genitori del luogo, per esempio un angolo giochi o una cassa di giocattoli.
+
 Branch: `community-tips-app`. Web bundle version tag: `pwa-1.2`.
 
 ## What's in it
