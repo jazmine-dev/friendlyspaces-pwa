@@ -66,6 +66,8 @@
                     mapKey: "Kartenlegende",
                     tipSuggested: "Von der Friendly Spaces Community vorgeschlagen.",
                     tipNotPartner: "Dieser Ort ist derzeit kein Friendly Spaces Partner.",
+                    tipAuditStatus: "Noch nicht geprüft.",
+                    tipJoinLink: "Kontaktiere Friendly Spaces und werde Partner",
                     tipOwnerQuestion: "Ist das dein Lokal?",
                     tipOwnerLink: "Melde dich bei Friendly Spaces",
                     tipParentsSay: "Das sagen Eltern",
@@ -232,6 +234,8 @@
                     mapKey: "Légende de la carte",
                     tipSuggested: "Suggéré par la communauté Friendly Spaces.",
                     tipNotPartner: "Ce lieu n’est pas encore partenaire Friendly Spaces.",
+                    tipAuditStatus: "Pas encore audité.",
+                    tipJoinLink: "Contactez Friendly Spaces pour devenir partenaire",
                     tipOwnerQuestion: "C’est votre établissement ?",
                     tipOwnerLink: "Contactez Friendly Spaces",
                     tipParentsSay: "Ce qu’en disent les parents",
@@ -398,6 +402,8 @@
                     mapKey: "Legenda della mappa",
                     tipSuggested: "Suggerito dalla community di Friendly Spaces.",
                     tipNotPartner: "Questo luogo non è attualmente partner di Friendly Spaces.",
+                    tipAuditStatus: "Non ancora verificato.",
+                    tipJoinLink: "Contatta Friendly Spaces per diventare partner",
                     tipOwnerQuestion: "È il tuo locale?",
                     tipOwnerLink: "Contatta Friendly Spaces",
                     tipParentsSay: "Cosa dicono i genitori",
@@ -564,6 +570,8 @@
                     mapKey: "Map key",
                     tipSuggested: "Suggested by the Friendly Spaces community.",
                     tipNotPartner: "This venue is not currently a Friendly Spaces partner.",
+                    tipAuditStatus: "Not yet audited.",
+                    tipJoinLink: "Get in touch with Friendly Spaces to join",
                     tipOwnerQuestion: "Is this your venue?",
                     tipOwnerLink: "Get in touch with Friendly Spaces",
                     tipParentsSay: "What parents say",
@@ -1069,8 +1077,7 @@
             }
         }
 
-        // Community tips are kept apart from `venues`, so the list view, favourites,
-        // city menu and filters keep working on Friendly Spaces partners only.
+        // Community tips stay separate from audited partners and their full profiles.
         let communityTips = [];
 
         function isCommunityTip(venue) {
@@ -1087,10 +1094,26 @@
                 .filter(tip => !partnerIds.has(getPartnerId(tip)) && !partnerNames.has(tip.name));
         }
 
+        // During a delayed data deploy, use bundled recommendation tags only when
+        // both the stable ID and the exact source recommendation still match.
+        // An explicit hosted recommendedFilters value (including {}) always wins.
+        function mergeBundledRecommendationTags(currentTips, bundledTips) {
+            if (!Array.isArray(currentTips) || !Array.isArray(bundledTips)) return currentTips;
+            const bundledBySlug = new Map(bundledTips.filter(tip => tip?.slug).map(tip => [tip.slug, tip]));
+            return currentTips.map(tip => {
+                if (!tip || Object.prototype.hasOwnProperty.call(tip, 'recommendedFilters')) return tip;
+                const bundled = bundledBySlug.get(tip.slug);
+                if (!bundled || typeof tip.tip !== 'string' || !tip.tip.trim() ||
+                    bundled.tip !== tip.tip || !bundled.recommendedFilters) return tip;
+                return { ...tip, recommendedFilters: bundled.recommendedFilters };
+            });
+        }
+
         async function loadCommunityTips() {
+            const bundledTipsPromise = fetchVenueData(LOCAL_COMMUNITY_TIPS_URL).catch(() => []);
             try {
                 const remoteTips = await fetchVenueData(REMOTE_COMMUNITY_TIPS_URL);
-                communityTips = remoteTips;
+                communityTips = mergeBundledRecommendationTags(remoteTips, await bundledTipsPromise);
                 try {
                     localStorage.setItem(COMMUNITY_TIPS_CACHE_KEY, JSON.stringify({ updatedAt: Date.now(), tips: remoteTips }));
                 } catch (err) {
@@ -1103,17 +1126,13 @@
             try {
                 const cached = JSON.parse(localStorage.getItem(COMMUNITY_TIPS_CACHE_KEY) || 'null');
                 if (Array.isArray(cached?.tips)) {
-                    communityTips = cached.tips;
+                    communityTips = mergeBundledRecommendationTags(cached.tips, await bundledTipsPromise);
                     return;
                 }
             } catch (err) {
                 // Ignore storage errors.
             }
-            try {
-                communityTips = await fetchVenueData(LOCAL_COMMUNITY_TIPS_URL);
-            } catch (err) {
-                communityTips = [];
-            }
+            communityTips = await bundledTipsPromise;
         }
 
         // Filter definitions
@@ -2612,7 +2631,14 @@
 
         // Helper: Count venues with specific filter
         function countVenuesWithFilter(category, filterId) {
-            return venues.filter(v => venueHasCategoryFilter(v, category, filterId)).length;
+            const partners = venues.filter(v => venueHasCategoryFilter(v, category, filterId)).length;
+            if (activeTab !== 'map' || nearMeActive) return partners;
+            return partners + communityTips.filter(tip => communityTipHasFilter(tip, category, filterId)).length;
+        }
+
+        function communityTipHasFilter(tip, category, filterId) {
+            const values = tip?.recommendedFilters?.[category];
+            return Array.isArray(values) && values.includes(filterId);
         }
 
         // Create filter buttons
@@ -2898,7 +2924,7 @@
             const total = Object.values(activeFilters).flat().length;
             if (applyFiltersButton) {
                 const label = total > 0 || searchQuery || nearMeActive || selectedCity
-                    ? `${translate('ui.showSpaces', 'Show')} ${getVisibleVenues().length} ${translate('ui.spacesLabel', 'spaces')}`
+                    ? `${translate('ui.showSpaces', 'Show')} ${getVisibleVenues().length + (activeTab === 'map' ? communityTips.filter(communityTipVisible).length : 0)} ${translate('ui.spacesLabel', 'spaces')}`
                     : translate('ui.showAllSpaces', 'Show all spaces');
                 applyFiltersButton.textContent = label;
             }
@@ -3002,15 +3028,17 @@
             });
         }
 
-        // Tips show on the map with search and the city menu, and step aside as soon as a
-        // filter, Near me or Favourites is on: filters only cover Friendly Spaces partners.
+        // Only explicitly community-recommended features match filters on grey pins.
+        // Missing tags mean unknown, not that the feature is absent.
         function communityTipVisible(tip) {
             if (activeTab === 'favorites' || nearMeActive) return false;
-            if (Object.values(activeFilters).some(list => Array.isArray(list) && list.length > 0)) return false;
             if (selectedCity && tip.city !== selectedCity) return false;
             if (searchQuery) {
                 const haystack = `${tip.name} ${tip.address || ''} ${tip.city || ''}`.toLowerCase();
                 if (!haystack.includes(searchQuery)) return false;
+            }
+            for (const [category, selected] of Object.entries(activeFilters)) {
+                if (Array.isArray(selected) && !selected.every(filter => communityTipHasFilter(tip, category, filter))) return false;
             }
             return true;
         }
@@ -3410,12 +3438,12 @@
                     ${tipText ? `<div class="tip-sheet-said"><h3 class="tip-sheet-said-title">${escapeHtml(translate('ui.tipParentsSay', 'What parents say'))}</h3><p>${escapeHtml(tipText)}</p></div>` : ''}
                     <div class="tip-sheet-note">
                         <p>${escapeHtml(translate('ui.tipSuggested', 'Suggested by the Friendly Spaces community.'))}</p>
-                        <p>${escapeHtml(translate('ui.tipNotPartner', 'This venue is not currently a Friendly Spaces partner.'))}</p>
+                        <p>${escapeHtml(translate('ui.tipAuditStatus', 'Not yet audited.'))}</p>
                     </div>
                     <a class="tip-sheet-owner" href="${escapeHtml(contactUrl)}" target="_blank" rel="noopener noreferrer" data-analytics-link="true" data-link-type="tip-owner-contact">
                         <span>
                             <span class="tip-sheet-owner-question">${escapeHtml(translate('ui.tipOwnerQuestion', 'Is this your venue?'))}</span>
-                            <span class="tip-sheet-owner-link">${escapeHtml(translate('ui.tipOwnerLink', 'Get in touch with Friendly Spaces'))}</span>
+                            <span class="tip-sheet-owner-link">${escapeHtml(translate('ui.tipJoinLink', 'Get in touch with Friendly Spaces to join'))}</span>
                         </span>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </a>

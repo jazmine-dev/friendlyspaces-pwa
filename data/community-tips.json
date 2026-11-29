@@ -287,6 +287,7 @@
     ],
     "filters": {},
     "tip": "Friendly welcome and an indoor play area.",
+    "recommendedFilters": { "amenities": ["play-area"] },
     "phone": "+41 26 660 30 30",
     "website": "https://lajessicotte.ch/"
   },
@@ -302,6 +303,7 @@
     ],
     "filters": {},
     "tip": "Child-friendly meals and a large rope play area.",
+    "recommendedFilters": { "amenities": ["play-area"] },
     "phone": "+41 22 959 89 89",
     "website": "https://www.rotisseriedelaferme.ch/"
   },
@@ -374,6 +376,7 @@
     ],
     "filters": {},
     "tip": "Small play and book area, terrace and playground.",
+    "recommendedFilters": { "amenities": ["play-area", "outdoor-seating", "playground"] },
     "website": "https://annexe-cafe.ch/"
   },
   {
@@ -456,6 +459,7 @@
     ],
     "filters": {},
     "tip": "Car-free village, family rooms, pool, children's menus and play areas.",
+    "recommendedFilters": { "amenities": ["play-area"] },
     "phone": "+41 41 817 44 44",
     "website": "https://stoos-hotels.ch/"
   },
@@ -485,6 +489,7 @@
     ],
     "filters": {},
     "tip": "It's a kids friendly cafe, with lots of play areas, healthy food for children and their families. We love this place.",
+    "recommendedFilters": { "amenities": ["play-area"] },
     "website": "https://montelino.ch/"
   },
   {
@@ -510,7 +515,8 @@
       6.632938
     ],
     "filters": {},
-    "tip": "Zone de jeu et coin lecture à l'étage."
+    "tip": "Zone de jeu et coin lecture à l'étage.",
+    "recommendedFilters": { "amenities": ["play-area"] }
   },
   {
     "slug": "tip-cafe-des-avenues",
@@ -523,7 +529,8 @@
       6.6368592
     ],
     "filters": {},
-    "tip": "Coin jeux, jeux de société, lecture, canapé."
+    "tip": "Coin jeux, jeux de société, lecture, canapé.",
+    "recommendedFilters": { "amenities": ["play-area"] }
   },
   {
     "slug": "tip-khaus",
@@ -563,7 +570,8 @@
       7.4407976
     ],
     "filters": {},
-    "tip": "Playroom and changing table."
+    "tip": "Playroom and changing table.",
+    "recommendedFilters": { "amenities": ["play-area", "games-room", "change-table"] }
   },
   {
     "slug": "tip-tibits-bern-bahnhof",
@@ -577,6 +585,7 @@
     ],
     "filters": {},
     "tip": "Play corner and changing facilities.",
+    "recommendedFilters": { "amenities": ["play-area"] },
     "website": "https://www.tibits.ch/"
   },
   {
@@ -591,6 +600,7 @@
     ],
     "filters": {},
     "tip": "Play area.",
+    "recommendedFilters": { "amenities": ["play-area"] },
     "website": "https://www.zumbuntenhund.ch/"
   },
   {
@@ -605,6 +615,7 @@
     ],
     "filters": {},
     "tip": "Pièce séparée avec jeux pour enfants, place de jeux publique à l'extérieur.",
+    "recommendedFilters": { "amenities": ["play-area", "games-room"] },
     "phone": "+41 21 648 22 22",
     "website": "https://histoiresansfaim.ch/"
   },
@@ -633,7 +644,8 @@
       7.1493365
     ],
     "filters": {},
-    "tip": "Large indoor play area."
+    "tip": "Large indoor play area.",
+    "recommendedFilters": { "amenities": ["play-area"] }
   },
   {
     "slug": "tip-tierpark-jeuss",
@@ -675,7 +687,8 @@
       8.9754524
     ],
     "filters": {},
-    "tip": "A very nice outdoor playground."
+    "tip": "A very nice outdoor playground.",
+    "recommendedFilters": { "amenities": ["playground"] }
   },
   {
     "slug": "tip-museo-in-erba",
