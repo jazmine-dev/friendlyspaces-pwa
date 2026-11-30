@@ -168,8 +168,8 @@
   {
     "slug": "tip-cafe-culturel-de-l-ancienne-gare",
     "listing": "community",
-    "name": "Café culturel de l'Ancienne Gare",
-    "address": "Esplanade de l'Ancienne-Gare, 1700 Fribourg",
+    "name": "L’île aux trésors / Café culturel de l’Ancienne Gare",
+    "address": "Esplanade de l'Ancienne-Gare 3, 1700 Fribourg",
     "city": "Fribourg",
     "fallbackCoords": [
       46.802203,
@@ -1120,5 +1120,33 @@
       6.1502852
     ],
     "filters": {}
+  },
+  {
+    "slug": "tip-nena-caffe",
+    "listing": "community",
+    "name": "Nena Caffè",
+    "address": "Route de Veyrier 42, 1227 Carouge",
+    "city": "Carouge",
+    "fallbackCoords": [
+      46.18467,
+      6.1480905
+    ],
+    "filters": {},
+    "phone": "+41 22 301 33 36",
+    "website": "https://nenacaffe.ch/"
+  },
+  {
+    "slug": "tip-korso-fribourg",
+    "listing": "community",
+    "name": "Korso Kino",
+    "address": "Boulevard de Pérolles 15, 1700 Fribourg",
+    "city": "Fribourg",
+    "fallbackCoords": [
+      46.8004131,
+      7.1520836
+    ],
+    "filters": {},
+    "phone": "+41 26 401 20 01",
+    "website": "https://www.korso.ch/"
   }
 ]
